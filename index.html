@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Atlas Earth Rent Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color-scheme: dark;
+      --bg: #050814;
+      --card: #101627;
+      --accent: #39d98a;
+      --accent-soft: rgba(57,217,138,0.12);
+      --border: #252b3b;
+      --text-main: #f4f5fb;
+      --text-soft: #a5acc5;
+      --danger: #ff6b81;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #17233f 0, #050814 55%);
+      color: var(--text-main);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 1.5rem;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem 1.1rem;
+      margin-bottom: 1rem;
+      background: rgba(8,12,28,0.92);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+
+    legend {
+      padding: 0 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.4rem;
+      border: 1px solid var(--border);
+      background: #050814;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #080d18;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row > div {
+      flex: 1 1 130px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 0.55rem 1.3rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #020308;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      background: #48e49a;
+    }
+
+    button.secondary {
+      background: rgba(255,255,255,0.04);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: rgba(255,255,255,0.07);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .muted {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-top: 0.25rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-top: 0.35rem;
+    }
+
+    th, td {
+      padding: 0.2rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    td.value {
+      text-align: right;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      font-size: 0.75rem;
+      margin-right: 0.3rem;
+    }
+
+    .pill strong {
+      color: var(--accent);
+    }
+
+    .pill.bad {
+      background: rgba(255,107,129,0.1);
+    }
+
+    .pill.bad strong {
+      color: var(--danger);
+    }
+
+    .output-block {
+      margin-top: 0.4rem;
+      font-size: 0.84rem;
+    }
+
+    .highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .status {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 0.25rem;
+    }
+
+    .parcel-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .parcel-input-row input[type="number"] {
+      max-width: 110px;
+      flex: 0 0 auto;
+    }
+
+    .parcel-stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.15rem;
+    }
+
+    button.step-btn {
+      padding: 0.12rem 0.3rem;
+      font-size: 0.7rem;
+      border-radius: 0.35rem;
+      background: rgba(255,255,255,0.03);
+      color: var(--text-soft);
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: none;
+      transform: none;
+    }
+
+    button.step-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--text-main);
+      box-shadow: none;
+      transform: none;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.45rem;
+      }
+      .subtitle {
+        font-size: 0.8rem;
+      }
+      fieldset {
+        padding: 0.85rem 0.9rem 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Atlas Earth Rent Calculator</h1>
+    <div class="subtitle">
+      Enter your parcel counts, boosts & badges to see detailed earnings,
+      including 24 Super Rent Boost events per year.
+    </div>
+
+    <!-- INPUTS -->
+    <fieldset>
+      <legend>1. Parcel Counts</legend>
+      <div class="grid-2">
+        <div>
+          <label for="commonCount">Common parcels</label>
+          <div class="parcel-input-row">
+            <input type="number" id="commonCount" min="0" step="1" value="0" />
+            <div class="parcel-stepper" data-target="commonCount">
+              <button type="button" class="step-btn" data-delta="-100"><<<</button>
+              <button type="button" class="step-btn" data-delta="-10"><<</button>
+              <button type="button" class="step-btn" data-delta="-1"><</button>
+              <button type="button" class="step-btn" data-delta="1">></button>
+              <button type="button" class="step-btn" data-delta="10">>></button>
+              <button type="button" class="step-btn" data-delta="100">>>></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="rareCount">Rare parcels</label>
+          <div class="parcel-input-row">
+            <input type="number" id="rareCount" min="0" step="1" value="0" />
+            <div class="parcel-stepper" data-target="rareCount">
+              <button type="button" class="step-btn" data-delta="-100"><<<</button>
+              <button type="button" class="step-btn" data-delta="-10"><<</button>
+              <button type="button" class="step-btn" data-delta="-1"><</button>
+              <button type="button" class="step-btn" data-delta="1">></button>
+              <button type="button" class="step-btn" data-delta="10">>></button>
+              <button type="button" class="step-btn" data-delta="100">>>></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="epicCount">Epic parcels</label>
+          <div class="parcel-input-row">
+            <input type="number" id="epicCount" min="0" step="1" value="0" />
+            <div class="parcel-stepper" data-target="epicCount">
+              <button type="button" class="step-btn" data-delta="-100"><<<</button>
+              <button type="button" class="step-btn" data-delta="-10"><<</button>
+              <button type="button" class="step-btn" data-delta="-1"><</button>
+              <button type="button" class="step-btn" data-delta="1">></button>
+              <button type="button" class="step-btn" data-delta="10">>></button>
+              <button type="button" class="step-btn" data-delta="100">>>></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="legendaryCount">Legendary parcels</label>
+          <div class="parcel-input-row">
+            <input type="number" id="legendaryCount" min="0" step="1" value="0" />
+            <div class="parcel-stepper" data-target="legendaryCount">
+              <button type="button" class="step-btn" data-delta="-100"><<<</button>
+              <button type="button" class="step-btn" data-delta="-10"><<</button>
+              <button type="button" class="step-btn" data-delta="-1"><</button>
+              <button type="button" class="step-btn" data-delta="1">></button>
+              <button type="button" class="step-btn" data-delta="10">>></button>
+              <button type="button" class="step-btn" data-delta="100">>>></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="muted">
+        Base rent per second (no boosts, no badges):
+        Common 0.0000000011, Rare 0.0000000016,
+        Epic 0.0000000022, Legendary 0.0000000044.
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Boost & Badge Settings</legend>
+      <div class="grid-2">
+        <div>
+          <label for="normalBoostHours">
+            Normal boost hours per day (non-SRB days)
+          </label>
+          <input type="number" id="normalBoostHours" min="0" max="24" step="0.25" value="24" />
+          <div class="muted">
+            Uses parcel-based tier multiplier (30× down to 2×). Non-boost time is 1×.
+          </div>
+        </div>
+        <div>
+          <label for="srbBoostHours">
+            SRB boost hours per 24h window (during a Super Rent Boost)
+          </label>
+          <input type="number" id="srbBoostHours" min="0" max="24" step="0.25" value="24" />
+          <div class="muted">
+            During SRB, boosted hours earn 50× instead of your normal tier.
+            There are 24 SRB events per year, each lasting 32 hours.
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:0.7rem;">
+        <label for="badgeCount">Badge count</label>
+        <input type="number" id="badgeCount" min="0" step="1" value="0" />
+        <div class="muted">
+          Badge boost to rent: 1–10 → +5%, 11–30 → +10%, 31–60 → +15%,
+          61–100 → +20%, 101+ → +25%. (0 badges → no bonus.)
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Simulation, Custom Durations & Goals</legend>
+      <div class="grid-2">
+        <div>
+          <label for="targetParcelCount">
+            Simulate to total parcel count
+          </label>
+          <input type="number" id="targetParcelCount" min="0" step="1" />
+          <div class="muted">
+            Distributes <em>additional</em> parcels using odds:
+            50% Common, 30% Rare, 15% Epic, 5% Legendary.
+          </div>
+          <div class="actions">
+            <button type="button" id="simulateBtn">Simulate to parcel count</button>
+            <button type="button" id="simulateToTierBtn" class="secondary">
+              End of current tier
+            </button>
+            <button type="button" id="simulateToNextTierBtn" class="secondary">
+              End of next tier
+            </button>
+            <button type="button" id="simulateToPrevTierBtn" class="secondary">
+              End of previous tier
+            </button>
+          </div>
+          <div id="simulateStatus" class="status"></div>
+        </div>
+
+        <div>
+          <label>
+            Custom duration (for average income <strong>with SRBs</strong>)
+          </label>
+          <div class="row">
+            <div>
+              <input type="number" id="customDays" min="0" step="1" placeholder="Days" />
+              <div class="muted">Days</div>
+            </div>
+            <div>
+              <input type="number" id="customHours" min="0" step="1" placeholder="Hours" />
+              <div class="muted">Hours</div>
+            </div>
+          </div>
+          <div class="muted">
+            Uses your yearly average that includes 24 SRBs.
+          </div>
+
+          <label style="margin-top:0.5rem;" for="targetAmount">
+            Target amount (with SRBs) – how long to get there?
+          </label>
+          <input type="number" id="targetAmount" min="0" step="0.01" placeholder="e.g. 5" />
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.06);margin:0.8rem 0;" />
+
+      <div class="grid-2">
+        <div>
+          <label for="monthlyGoal">
+            Monthly income goal (average with SRBs & badges)
+          </label>
+          <input type="number" id="monthlyGoal" min="0" step="0.01" placeholder="e.g. 10" />
+          <div class="muted">
+            Estimates how many parcels you’d need in total
+            (assuming 50/30/15/5 rarity distribution).
+          </div>
+        </div>
+
+        <div>
+          <label>Save / Load your setup</label>
+          <div class="actions">
+            <button type="button" id="saveBtn">Save current setup</button>
+            <button type="button" class="secondary" id="loadBtn">Load saved setup</button>
+            <button type="button" class="secondary" id="resetBtn">Reset inputs</button>
+          </div>
+          <div id="saveStatus" class="status"></div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="actions" style="justify-content:flex-end;margin-bottom:0.75rem;">
+      <button type="button" id="calcBtn">Calculate</button>
+    </div>
+
+    <!-- OUTPUTS -->
+    <fieldset>
+      <legend>4. Parcel, Tier & Badge Summary</legend>
+      <div class="output-block">
+        <span class="pill">
+          Total parcels: <strong id="totalParcelsOut">0</strong>
+        </span>
+        <span class="pill">
+          Tier boost: <strong id="tierBoostOut">1×</strong>
+        </span>
+        <span class="pill">
+          Badge boost: <strong id="badgeBoostOut">0%</strong>
+        </span>
+        <span class="pill" id="nextTierPill">
+          To next tier: <strong id="plotsToNextOut">–</strong>
+        </span>
+      </div>
+      <div id="rentChangeTidbit" class="status"></div>
+      <div class="muted" style="margin-top:0.4rem;">
+        Tier table (by total parcels): 1–150 → 30×, 151–220 → 20×,
+        221–290 → 15×, 291–365 → 12×, 366–435 → 10×, 436–545 → 8×,
+        546–625 → 7×, 626–730 → 6×, 731–875 → 5×, 876–1100 → 4×,
+        1101–1500 → 3×, &gt;1500 → 2×.
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Earnings – Normal Boosts vs. Including SRBs</legend>
+      <div class="grid-2">
+        <div>
+          <div class="pill"><strong>No SRBs</strong> (normal boosts only)</div>
+          <table>
+            <tr><th>Per second</th><td class="value" id="noSrbSec">$0</td></tr>
+            <tr><th>Per minute</th><td class="value" id="noSrbMin">$0</td></tr>
+            <tr><th>Per hour</th><td class="value" id="noSrbHour">$0</td></tr>
+            <tr><th>Per day (24h)</th><td class="value" id="noSrbDay">$0</td></tr>
+            <tr><th>Per month</th><td class="value" id="noSrbMonth">$0</td></tr>
+            <tr><th>Per year</th><td class="value" id="noSrbYear">$0</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="pill"><strong>With SRBs</strong> (24× 32-hour events/year)</div>
+          <table>
+            <tr><th>Per second</th><td class="value" id="withSrbSec">$0</td></tr>
+            <tr><th>Per minute</th><td class="value" id="withSrbMin">$0</td></tr>
+            <tr><th>Per hour</th><td class="value" id="withSrbHour">$0</td></tr>
+            <tr><th>Per day (24h)</th><td class="value" id="withSrbDay">$0</td></tr>
+            <tr><th>Per month</th><td class="value" id="withSrbMonth">$0</td></tr>
+            <tr><th>Per year</th><td class="value" id="withSrbYear">$0</td></tr>
+          </table>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>6. Super Rent Boost Snapshots</legend>
+      <div class="grid-3">
+        <div>
+          <div class="pill"><strong>Per SRB boosted hour (50×)</strong></div>
+          <div class="output-block">
+            <div>Income per boosted SRB hour:</div>
+            <div class="highlight" id="srbHourIncome">$0</div>
+          </div>
+        </div>
+        <div>
+          <div class="pill"><strong>24-hour window with SRB</strong></div>
+          <div class="output-block">
+            <div>Income in 24h (using SRB boost hours per day):</div>
+            <div class="highlight" id="srb24Income">$0</div>
+          </div>
+        </div>
+        <div>
+          <div class="pill"><strong>32-hour SRB event</strong></div>
+          <div class="output-block">
+            <div>Income over full 32-hour SRB event:</div>
+            <div class="highlight" id="srb32Income">$0</div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>7. Custom Duration & Time-to-Target (using SRB average)</legend>
+      <div class="grid-2">
+        <div>
+          <div class="pill">
+            <strong>Custom duration</strong>
+          </div>
+          <div class="output-block">
+            <div>Earnings over your custom duration:</div>
+            <div class="highlight" id="customDurationIncome">$0</div>
+          </div>
+        </div>
+        <div>
+          <div class="pill">
+            <strong>Time to reach target</strong>
+          </div>
+          <div class="output-block">
+            <div>Time needed to reach target amount:</div>
+            <div class="highlight" id="timeToTarget">–</div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>8. Monthly Goal → Parcels Needed</legend>
+      <div class="grid-2">
+        <div>
+          <div class="pill">
+            <strong>Required total parcels</strong>
+          </div>
+          <div class="output-block">
+            <div>Parcels needed to hit your monthly goal:</div>
+            <div class="highlight" id="parcelsForGoal">–</div>
+          </div>
+        </div>
+        <div>
+          <div class="pill">
+            <strong>Approx. rarity breakdown</strong>
+          </div>
+          <div class="output-block">
+            <div class="muted">
+              Assuming new parcels follow the 50% Common, 30% Rare,
+              15% Epic, 5% Legendary odds.
+            </div>
+            <div style="margin-top:0.35rem;font-size:0.84rem;">
+              Common: <span id="goalCommon">–</span><br/>
+              Rare: <span id="goalRare">–</span><br/>
+              Epic: <span id="goalEpic">–</span><br/>
+              Legendary: <span id="goalLegendary">–</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
+  <script>
+    (function () {
+      // Base rent per second by rarity (8 zeros after decimal)
+      const RENT_COMMON = 0.0000000011;
+      const RENT_RARE   = 0.0000000016;
+      const RENT_EPIC   = 0.0000000022;
+      const RENT_LEG    = 0.0000000044;
+
+      const SECONDS_PER_HOUR = 3600;
+      const HOURS_PER_DAY = 24;
+      const DAYS_PER_YEAR = 365;
+      const SECONDS_PER_DAY = HOURS_PER_DAY * SECONDS_PER_HOUR;
+      const SECONDS_PER_YEAR = DAYS_PER_YEAR * SECONDS_PER_DAY;
+      const SECONDS_PER_MONTH = SECONDS_PER_YEAR / 12; // average
+      const EVENTS_PER_YEAR = 24;
+      const HOURS_PER_EVENT = 32;
+
+      const STATE_KEY = "atlasEarthCalculatorState_v1";
+
+      const tierRanges = [
+        { min: 1,    max: 150,  mult: 30 },
+        { min: 151,  max: 220,  mult: 20 },
+        { min: 221,  max: 290,  mult: 15 },
+        { min: 291,  max: 365,  mult: 12 },
+        { min: 366,  max: 435,  mult: 10 },
+        { min: 436,  max: 545,  mult: 8  },
+        { min: 546,  max: 625,  mult: 7  },
+        { min: 626,  max: 730,  mult: 6  },
+        { min: 731,  max: 875,  mult: 5  },
+        { min: 876,  max: 1100, mult: 4  },
+        { min: 1101, max: 1500, mult: 3  },
+        { min: 1501, max: Infinity, mult: 2 }
+      ];
+
+      let lastMonthlyWithSRB = null;
+
+      function getNumber(id) {
+        const el = document.getElementById(id);
+        const v = parseFloat(el.value);
+        return isNaN(v) ? 0 : v;
+      }
+
+      function clamp(value, min, max) {
+        if (isNaN(value)) return min;
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function formatMoney(amount) {
+        if (!isFinite(amount) || amount <= 0) return "$0";
+        const abs = Math.abs(amount);
+        if (abs < 1e-8) {
+          return "$" + amount.toExponential(3);
+        } else if (abs < 1) {
+          return "$" + amount.toFixed(8);
+        } else if (abs < 1000) {
+          return "$" + amount.toFixed(4);
+        } else {
+          return "$" + amount.toLocaleString(undefined, {
+            maximumFractionDigits: 2
+          });
+        }
+      }
+
+      function formatDuration(seconds) {
+        if (!isFinite(seconds) || seconds <= 0) return "–";
+        const yearSec = SECONDS_PER_YEAR;
+        const monthSec = SECONDS_PER_MONTH;
+        const daySec = SECONDS_PER_DAY;
+        const hourSec = SECONDS_PER_HOUR;
+        const minuteSec = 60;
+
+        let s = Math.floor(seconds);
+        const years = Math.floor(s / yearSec); s -= years * yearSec;
+        const months = Math.floor(s / monthSec); s -= months * monthSec;
+        const days = Math.floor(s / daySec); s -= days * daySec;
+        const hours = Math.floor(s / hourSec); s -= hours * hourSec;
+        const minutes = Math.floor(s / minuteSec);
+
+        const parts = [];
+        if (years) parts.push(years + " yr");
+        if (months) parts.push(months + " mo");
+        if (days) parts.push(days + " d");
+        if (hours) parts.push(hours + " h");
+        if (minutes) parts.push(minutes + " min");
+
+        if (!parts.length) return "< 1 min";
+        return parts.join(", ");
+      }
+
+      function getTierInfo(totalParcels) {
+        if (totalParcels <= 0) {
+          return { mult: 1, plotsToNext: 1, range: null, index: -1 };
+        }
+        for (let i = 0; i < tierRanges.length; i++) {
+          const t = tierRanges[i];
+          if (totalParcels >= t.min && totalParcels <= t.max) {
+            const next = tierRanges[i + 1];
+            let plotsToNext = 0;
+            if (next) plotsToNext = Math.max(0, next.min - totalParcels);
+            return { mult: t.mult, plotsToNext, range: t, index: i };
+          }
+        }
+        const lastIdx = tierRanges.length - 1;
+        return {
+          mult: tierRanges[lastIdx].mult,
+          plotsToNext: 0,
+          range: tierRanges[lastIdx],
+          index: lastIdx
+        };
+      }
+
+      function getBadgeInfo(count) {
+        if (count <= 0) return { factor: 1, percent: 0 };
+        if (count <= 10) return { factor: 1.05, percent: 5 };
+        if (count <= 30) return { factor: 1.10, percent: 10 };
+        if (count <= 60) return { factor: 1.15, percent: 15 };
+        if (count <= 100) return { factor: 1.20, percent: 20 };
+        return { factor: 1.25, percent: 25 };
+      }
+
+      function calculateAll() {
+        const common = Math.max(0, getNumber("commonCount"));
+        const rare = Math.max(0, getNumber("rareCount"));
+        const epic = Math.max(0, getNumber("epicCount"));
+        const leg = Math.max(0, getNumber("legendaryCount"));
+        const totalParcels = common + rare + epic + leg;
+
+        let normalBoostHours = clamp(getNumber("normalBoostHours"), 0, 24);
+        let srbBoostHours = clamp(getNumber("srbBoostHours"), 0, 24);
+        const badgeCount = Math.max(0, getNumber("badgeCount"));
+
+        document.getElementById("normalBoostHours").value = normalBoostHours;
+        document.getElementById("srbBoostHours").value = srbBoostHours;
+        document.getElementById("badgeCount").value = badgeCount;
+
+        const tierInfo = getTierInfo(totalParcels);
+        const B = tierInfo.mult;
+
+        const badgeInfo = getBadgeInfo(badgeCount);
+        const badgeFactor = badgeInfo.factor;
+
+        document.getElementById("totalParcelsOut").textContent = totalParcels.toString();
+        document.getElementById("tierBoostOut").textContent = B.toFixed(0) + "×";
+        document.getElementById("badgeBoostOut").textContent = badgeInfo.percent + "%";
+
+        const plotsToNextEl = document.getElementById("plotsToNextOut");
+        const nextTierPill = document.getElementById("nextTierPill");
+
+        if (tierInfo.plotsToNext && tierInfo.plotsToNext > 0) {
+          plotsToNextEl.textContent = tierInfo.plotsToNext + " plots";
+          nextTierPill.classList.remove("bad");
+        } else {
+          plotsToNextEl.textContent = "Already at final tier";
+          nextTierPill.classList.add("bad");
+        }
+
+        const basePerSecondNoBadge =
+          common * RENT_COMMON +
+          rare * RENT_RARE +
+          epic * RENT_EPIC +
+          leg * RENT_LEG;
+
+        const basePerSecond = basePerSecondNoBadge * badgeFactor;
+
+        if (basePerSecond <= 0 || totalParcels <= 0) {
+          [
+            "noSrbSec","noSrbMin","noSrbHour","noSrbDay","noSrbMonth","noSrbYear",
+            "withSrbSec","withSrbMin","withSrbHour","withSrbDay","withSrbMonth","withSrbYear",
+            "srbHourIncome","srb24Income","srb32Income",
+            "customDurationIncome","timeToTarget",
+            "parcelsForGoal","goalCommon","goalRare","goalEpic","goalLegendary"
+          ].forEach(id => {
+            document.getElementById(id).textContent = id === "timeToTarget" ? "–" : "$0";
+          });
+          document.getElementById("rentChangeTidbit").textContent = "";
+          lastMonthlyWithSRB = null;
+          return;
+        }
+
+        // 1) No SRBs
+        const dayFactorNoSRB = ((B - 1) * normalBoostHours + HOURS_PER_DAY) / HOURS_PER_DAY;
+        const perSecondNoSRB = basePerSecond * dayFactorNoSRB;
+
+        const perMinuteNoSRB = perSecondNoSRB * 60;
+        const perHourNoSRB = perSecondNoSRB * SECONDS_PER_HOUR;
+        const perDayNoSRB = perSecondNoSRB * SECONDS_PER_DAY;
+        const perMonthNoSRB = perSecondNoSRB * SECONDS_PER_MONTH;
+        const perYearNoSRB = perSecondNoSRB * SECONDS_PER_YEAR;
+
+        document.getElementById("noSrbSec").textContent   = formatMoney(perSecondNoSRB);
+        document.getElementById("noSrbMin").textContent   = formatMoney(perMinuteNoSRB);
+        document.getElementById("noSrbHour").textContent  = formatMoney(perHourNoSRB);
+        document.getElementById("noSrbDay").textContent   = formatMoney(perDayNoSRB);
+        document.getElementById("noSrbMonth").textContent = formatMoney(perMonthNoSRB);
+        document.getElementById("noSrbYear").textContent  = formatMoney(perYearNoSRB);
+
+        // 2) With SRBs
+        const yearlyNoSRB = perDayNoSRB * DAYS_PER_YEAR;
+
+        const extraPerEvent = basePerSecond *
+          SECONDS_PER_HOUR *
+          (50 - 1) *
+          srbBoostHours;
+
+        const extraPerYear = extraPerEvent * EVENTS_PER_YEAR;
+        const yearlyWithSRB = yearlyNoSRB + extraPerYear;
+        const perSecondWithSRB = yearlyWithSRB / SECONDS_PER_YEAR;
+
+        const perMinuteWithSRB = perSecondWithSRB * 60;
+        const perHourWithSRB = perSecondWithSRB * SECONDS_PER_HOUR;
+        const perDayWithSRB = perSecondWithSRB * SECONDS_PER_DAY;
+        const perMonthWithSRB = perSecondWithSRB * SECONDS_PER_MONTH;
+        const perYearWithSRB = yearlyWithSRB;
+
+        document.getElementById("withSrbSec").textContent   = formatMoney(perSecondWithSRB);
+        document.getElementById("withSrbMin").textContent   = formatMoney(perMinuteWithSRB);
+        document.getElementById("withSrbHour").textContent  = formatMoney(perHourWithSRB);
+        document.getElementById("withSrbDay").textContent   = formatMoney(perDayWithSRB);
+        document.getElementById("withSrbMonth").textContent = formatMoney(perMonthWithSRB);
+        document.getElementById("withSrbYear").textContent  = formatMoney(perYearWithSRB);
+
+        // 3) SRB snapshots
+        const srbHourIncome = basePerSecond * 50 * SECONDS_PER_HOUR;
+        document.getElementById("srbHourIncome").textContent = formatMoney(srbHourIncome);
+
+        const srb24Income =
+          basePerSecond * (srbBoostHours * 50 * SECONDS_PER_HOUR +
+          (HOURS_PER_DAY - srbBoostHours) * SECONDS_PER_HOUR);
+        document.getElementById("srb24Income").textContent = formatMoney(srb24Income);
+
+        const totalBoostHours32 = srbBoostHours * (HOURS_PER_EVENT / HOURS_PER_DAY);
+        const srb32Income =
+          basePerSecond * (totalBoostHours32 * 50 * SECONDS_PER_HOUR +
+          (HOURS_PER_EVENT - totalBoostHours32) * SECONDS_PER_HOUR);
+        document.getElementById("srb32Income").textContent = formatMoney(srb32Income);
+
+        // 4) Custom duration
+        const customDays = Math.max(0, getNumber("customDays"));
+        const customHours = Math.max(0, getNumber("customHours"));
+        const customSeconds =
+          (customDays * HOURS_PER_DAY + customHours) * SECONDS_PER_HOUR;
+
+        let customIncome = 0;
+        if (customSeconds > 0) {
+          customIncome = perSecondWithSRB * customSeconds;
+        }
+        document.getElementById("customDurationIncome").textContent =
+          formatMoney(customIncome);
+
+        // 5) Time to target
+        const targetAmount = Math.max(0, getNumber("targetAmount"));
+        let timeToTargetStr = "–";
+        if (targetAmount > 0 && perSecondWithSRB > 0) {
+          const secondsNeeded = targetAmount / perSecondWithSRB;
+          timeToTargetStr = formatDuration(secondsNeeded);
+        }
+        document.getElementById("timeToTarget").textContent = timeToTargetStr;
+
+        // 6) Monthly goal → required parcels
+        const monthlyGoal = Math.max(0, getNumber("monthlyGoal"));
+        if (monthlyGoal > 0) {
+          const avgPerParcelNoBadge =
+            0.5 * RENT_COMMON +
+            0.3 * RENT_RARE +
+            0.15 * RENT_EPIC +
+            0.05 * RENT_LEG;
+
+          const avgPerParcel = avgPerParcelNoBadge * badgeFactor;
+
+          let neededParcels = null;
+
+          for (let i = 0; i < tierRanges.length; i++) {
+            const tr = tierRanges[i];
+            const B_tier = tr.mult;
+
+            const dayFactorTier =
+              ((B_tier - 1) * normalBoostHours + HOURS_PER_DAY) / HOURS_PER_DAY;
+
+            const perSecondNoSRB_parcel = avgPerParcel * dayFactorTier;
+            const yearlyNoSRB_parcel =
+              perSecondNoSRB_parcel * SECONDS_PER_YEAR;
+
+            const extraPerParcelEvent =
+              avgPerParcel * SECONDS_PER_HOUR * (50 - 1) * srbBoostHours;
+            const extraPerParcelYear =
+              extraPerParcelEvent * EVENTS_PER_YEAR;
+
+            const yearlyParcelWithSRB =
+              yearlyNoSRB_parcel + extraPerParcelYear;
+            const monthlyParcelWithSRB = yearlyParcelWithSRB / 12;
+
+            if (monthlyParcelWithSRB <= 0) continue;
+
+            const requiredInTier = monthlyGoal / monthlyParcelWithSRB;
+
+            const tierMax = tr.max;
+            if (requiredInTier <= tierMax) {
+              const candidate = Math.max(requiredInTier, tr.min);
+              neededParcels = Math.ceil(candidate);
+              break;
+            }
+          }
+
+          if (neededParcels == null || !isFinite(neededParcels)) {
+            neededParcels = 1;
+          }
+
+          const parcelsText = neededParcels.toLocaleString();
+          document.getElementById("parcelsForGoal").textContent = parcelsText;
+
+          const commonGoal = Math.round(neededParcels * 0.5);
+          const rareGoal = Math.round(neededParcels * 0.3);
+          const epicGoal = Math.round(neededParcels * 0.15);
+          const legGoal = neededParcels - commonGoal - rareGoal - epicGoal;
+
+          document.getElementById("goalCommon").textContent =
+            commonGoal.toLocaleString();
+          document.getElementById("goalRare").textContent =
+            rareGoal.toLocaleString();
+          document.getElementById("goalEpic").textContent =
+            epicGoal.toLocaleString();
+          document.getElementById("goalLegendary").textContent =
+            legGoal.toLocaleString();
+        } else {
+          document.getElementById("parcelsForGoal").textContent = "–";
+          ["goalCommon","goalRare","goalEpic","goalLegendary"].forEach(id => {
+            document.getElementById(id).textContent = "–";
+          });
+        }
+
+        // 7) Monthly change tidbit (with SRBs & badges)
+        const tidbitEl = document.getElementById("rentChangeTidbit");
+        if (lastMonthlyWithSRB !== null && perMonthWithSRB !== lastMonthlyWithSRB) {
+          const diff = perMonthWithSRB - lastMonthlyWithSRB;
+          const direction = diff > 0 ? "increased" : "decreased";
+          const diffAbs = Math.abs(diff);
+          tidbitEl.textContent =
+            "Monthly average (with SRBs & badges) " + direction +
+            " by " + formatMoney(diffAbs) +
+            " (from " + formatMoney(lastMonthlyWithSRB) +
+            " to " + formatMoney(perMonthWithSRB) + ").";
+        }
+        lastMonthlyWithSRB = perMonthWithSRB;
+      }
+
+      function distributeExtras(totalParcels) {
+        const extras = totalParcels;
+        const ratios = [
+          { key: "common",   weight: 0.5 },
+          { key: "rare",     weight: 0.3 },
+          { key: "epic",     weight: 0.15 },
+          { key: "legendary",weight: 0.05 }
+        ];
+
+        const ideal = ratios.map(r => ({
+          key: r.key,
+          ideal: extras * r.weight
+        }));
+
+        const floors = {};
+        let sumFloors = 0;
+        ideal.forEach(item => {
+          const f = Math.floor(item.ideal);
+          floors[item.key] = f;
+          sumFloors += f;
+        });
+
+        let remainder = extras - sumFloors;
+        const sortedByFrac = ideal
+          .map(item => ({
+            key: item.key,
+            frac: item.ideal - Math.floor(item.ideal)
+          }))
+          .sort((a, b) => b.frac - a.frac);
+
+        let i = 0;
+        while (remainder > 0 && i < sortedByFrac.length) {
+          floors[sortedByFrac[i].key]++;
+          remainder--;
+          i++;
+          if (i >= sortedByFrac.length) i = 0;
+        }
+
+        return {
+          addCommon: floors.common,
+          addRare: floors.rare,
+          addEpic: floors.epic,
+          addLeg: floors.legendary
+        };
+      }
+
+      function simulateToParcelCount() {
+        const common = Math.max(0, getNumber("commonCount"));
+        const rare = Math.max(0, getNumber("rareCount"));
+        const epic = Math.max(0, getNumber("epicCount"));
+        const leg = Math.max(0, getNumber("legendaryCount"));
+        const totalCurrent = common + rare + epic + leg;
+
+        const target = Math.floor(getNumber("targetParcelCount"));
+        const statusEl = document.getElementById("simulateStatus");
+
+        if (!target || target <= totalCurrent) {
+          statusEl.textContent =
+            "Target must be greater than current total (" + totalCurrent + ").";
+          return;
+        }
+
+        const extras = target - totalCurrent;
+        const adds = distributeExtras(extras);
+
+        document.getElementById("commonCount").value = common + adds.addCommon;
+        document.getElementById("rareCount").value   = rare   + adds.addRare;
+        document.getElementById("epicCount").value   = epic   + adds.addEpic;
+        document.getElementById("legendaryCount").value = leg + adds.addLeg;
+
+        statusEl.textContent =
+          "Added " + extras + " parcels → Common +" + adds.addCommon +
+          ", Rare +" + adds.addRare + ", Epic +" + adds.addEpic +
+          ", Legendary +" + adds.addLeg + ".";
+
+        calculateAll();
+      }
+
+      function simulateToEndOfTier() {
+        const common = Math.max(0, getNumber("commonCount"));
+        const rare = Math.max(0, getNumber("rareCount"));
+        const epic = Math.max(0, getNumber("epicCount"));
+        const leg = Math.max(0, getNumber("legendaryCount"));
+        const totalCurrent = common + rare + epic + leg;
+        const statusEl = document.getElementById("simulateStatus");
+
+        if (totalCurrent <= 0) {
+          statusEl.textContent =
+            "You need at least 1 parcel before you have a tier to fill.";
+          return;
+        }
+
+        const tierInfo = getTierInfo(totalCurrent);
+        const range = tierInfo.range;
+
+        if (!range || !isFinite(range.max)) {
+          statusEl.textContent =
+            "Already at or beyond the final tier; nothing to fill.";
+          return;
+        }
+
+        const target = range.max;
+        if (target <= totalCurrent) {
+          statusEl.textContent =
+            "You are already at the end of your current tier (" + target + ").";
+          return;
+        }
+
+        const extras = target - totalCurrent;
+        const adds = distributeExtras(extras);
+
+        document.getElementById("commonCount").value = common + adds.addCommon;
+        document.getElementById("rareCount").value   = rare   + adds.addRare;
+        document.getElementById("epicCount").value   = epic   + adds.addEpic;
+        document.getElementById("legendaryCount").value = leg + adds.addLeg;
+
+        statusEl.textContent =
+          "Simulated to end of current tier (" + target + " parcels): +" +
+          extras + " parcels → Common +" + adds.addCommon +
+          ", Rare +" + adds.addRare + ", Epic +" + adds.addEpic +
+          ", Legendary +" + adds.addLeg + ".";
+
+        calculateAll();
+      }
+
+      function simulateToEndOfNextTier() {
+        const common = Math.max(0, getNumber("commonCount"));
+        const rare = Math.max(0, getNumber("rareCount"));
+        const epic = Math.max(0, getNumber("epicCount"));
+        const leg = Math.max(0, getNumber("legendaryCount"));
+        const totalCurrent = common + rare + epic + leg;
+        const statusEl = document.getElementById("simulateStatus");
+
+        if (totalCurrent <= 0) {
+          statusEl.textContent =
+            "You need at least 1 parcel before you have a tier to jump from.";
+          return;
+        }
+
+        const tierInfo = getTierInfo(totalCurrent);
+        const idx = tierInfo.index;
+
+        if (idx < 0 || idx >= tierRanges.length - 1) {
+          statusEl.textContent =
+            "You are already in the final tier; there is no next tier to fill.";
+          return;
+        }
+
+        const nextTier = tierRanges[idx + 1];
+
+        if (!isFinite(nextTier.max)) {
+          statusEl.textContent =
+            "Next tier is unbounded (1501+). Use 'simulate to parcel count' instead.";
+          return;
+        }
+
+        const target = nextTier.max;
+        if (target <= totalCurrent) {
+          statusEl.textContent =
+            "You are already past the end of the next tier (" + target + ").";
+          return;
+        }
+
+        const extras = target - totalCurrent;
+        const adds = distributeExtras(extras);
+
+        document.getElementById("commonCount").value = common + adds.addCommon;
+        document.getElementById("rareCount").value   = rare   + adds.addRare;
+        document.getElementById("epicCount").value   = epic   + adds.addEpic;
+        document.getElementById("legendaryCount").value = leg + adds.addLeg;
+
+        statusEl.textContent =
+          "Simulated to end of next tier (" + target + " parcels): +" +
+          extras + " parcels → Common +" + adds.addCommon +
+          ", Rare +" + adds.addRare + ", Epic +" + adds.addEpic +
+          ", Legendary +" + adds.addLeg + ".";
+
+        calculateAll();
+      }
+
+      function simulateToEndOfPreviousTier() {
+        const statusEl = document.getElementById("simulateStatus");
+        const totalCurrent =
+          Math.max(0, getNumber("commonCount")) +
+          Math.max(0, getNumber("rareCount")) +
+          Math.max(0, getNumber("epicCount")) +
+          Math.max(0, getNumber("legendaryCount"));
+
+        if (totalCurrent <= 0) {
+          statusEl.textContent =
+            "You need at least 1 parcel before you have a previous tier.";
+          return;
+        }
+
+        const tierInfo = getTierInfo(totalCurrent);
+        const idx = tierInfo.index;
+
+        if (idx <= 0) {
+          statusEl.textContent =
+            "You are already in the first tier; no previous tier to jump to.";
+          return;
+        }
+
+        const prevTier = tierRanges[idx - 1];
+        const target = prevTier.max;
+
+        const adds = distributeExtras(target);
+
+        document.getElementById("commonCount").value = adds.addCommon;
+        document.getElementById("rareCount").value   = adds.addRare;
+        document.getElementById("epicCount").value   = adds.addEpic;
+        document.getElementById("legendaryCount").value = adds.addLeg;
+
+        statusEl.textContent =
+          "Jumped to end of previous tier (" + target +
+          " parcels) using average rarity distribution.";
+
+        calculateAll();
+      }
+
+      function saveState() {
+        const state = {
+          common: getNumber("commonCount"),
+          rare: getNumber("rareCount"),
+          epic: getNumber("epicCount"),
+          leg: getNumber("legendaryCount"),
+          normalBoostHours: getNumber("normalBoostHours"),
+          srbBoostHours: getNumber("srbBoostHours"),
+          badgeCount: getNumber("badgeCount"),
+          customDays: getNumber("customDays"),
+          customHours: getNumber("customHours"),
+          targetAmount: getNumber("targetAmount"),
+          monthlyGoal: getNumber("monthlyGoal")
+        };
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+          document.getElementById("saveStatus").textContent =
+            "Setup saved locally.";
+        } catch (e) {
+          document.getElementById("saveStatus").textContent =
+            "Could not save (storage blocked).";
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (!raw) {
+            document.getElementById("saveStatus").textContent =
+              "No saved setup found.";
+            return;
+          }
+          const state = JSON.parse(raw);
+          if (!state) return;
+
+          document.getElementById("commonCount").value = state.common || 0;
+          document.getElementById("rareCount").value = state.rare || 0;
+          document.getElementById("epicCount").value = state.epic || 0;
+          document.getElementById("legendaryCount").value = state.leg || 0;
+          document.getElementById("normalBoostHours").value =
+            state.normalBoostHours !== undefined ? state.normalBoostHours : 24;
+          document.getElementById("srbBoostHours").value =
+            state.srbBoostHours !== undefined ? state.srbBoostHours : 24;
+          document.getElementById("badgeCount").value = state.badgeCount || 0;
+          document.getElementById("customDays").value = state.customDays || "";
+          document.getElementById("customHours").value = state.customHours || "";
+          document.getElementById("targetAmount").value = state.targetAmount || "";
+          document.getElementById("monthlyGoal").value = state.monthlyGoal || "";
+
+          document.getElementById("saveStatus").textContent =
+            "Loaded saved setup.";
+          calculateAll();
+        } catch (e) {
+          document.getElementById("saveStatus").textContent =
+            "Could not load saved setup.";
+        }
+      }
+
+      function resetInputs() {
+        [
+          "commonCount","rareCount","epicCount","legendaryCount",
+          "customDays","customHours",
+          "targetAmount","monthlyGoal","targetParcelCount"
+        ].forEach(id => {
+          const el = document.getElementById(id);
+          el.value = "";
+        });
+
+        document.getElementById("normalBoostHours").value = 24;
+        document.getElementById("srbBoostHours").value = 24;
+        document.getElementById("badgeCount").value = 0;
+
+        document.getElementById("simulateStatus").textContent = "";
+        document.getElementById("saveStatus").textContent = "";
+        document.getElementById("rentChangeTidbit").textContent = "";
+        lastMonthlyWithSRB = null;
+        calculateAll();
+      }
+
+      // Main buttons
+      document.getElementById("calcBtn").addEventListener("click", calculateAll);
+      document.getElementById("simulateBtn").addEventListener("click", simulateToParcelCount);
+      document.getElementById("simulateToTierBtn").addEventListener("click", simulateToEndOfTier);
+      document.getElementById("simulateToNextTierBtn").addEventListener("click", simulateToEndOfNextTier);
+      document.getElementById("simulateToPrevTierBtn").addEventListener("click", simulateToEndOfPreviousTier);
+      document.getElementById("saveBtn").addEventListener("click", saveState);
+      document.getElementById("loadBtn").addEventListener("click", loadState);
+      document.getElementById("resetBtn").addEventListener("click", resetInputs);
+
+      // Arrow step buttons for parcel counts
+      document.querySelectorAll(".parcel-stepper .step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const parent = btn.parentElement;
+          const targetId = parent.getAttribute("data-target");
+          const delta = parseInt(btn.getAttribute("data-delta"), 10);
+          const input = document.getElementById(targetId);
+          let value = parseInt(input.value || "0", 10);
+          if (isNaN(value)) value = 0;
+          value += delta;
+          if (value < 0) value = 0;
+          input.value = value;
+          calculateAll();
+        });
+      });
+
+      // Live recalc on input
+      [
+        "commonCount","rareCount","epicCount","legendaryCount",
+        "normalBoostHours","srbBoostHours","badgeCount",
+        "customDays","customHours",
+        "targetAmount","monthlyGoal"
+      ].forEach(id => {
+        document.getElementById(id).addEventListener("input", calculateAll);
+      });
+
+      // Initial calc (with 24h boosts)
+      calculateAll();
+    })();
+  </script>
+</body>
+</html>
